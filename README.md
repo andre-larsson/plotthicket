@@ -1,49 +1,42 @@
 # Plotthicket
 
-A writing and storyboarding workspace for games and visual novels.
+A local workspace for writing games and visual novels. The outline, manuscript and story bible share one screen. Focus mode hides the sidebars. Writing, playback and revision work without a model.
 
-The writer opens a scene and starts typing. The outline sits on the left,
-the script in the middle, and relevant story bible entries on the right.
-Focus mode leaves just the manuscript. Every writing and editing task should
-work with AI turned off.
+![Plotthicket with the Mittpunkten sample open](docs/editor.jpg)
 
-## Design brief
+## Start
 
-- **Write** dialogue, action, staging and player choices in a continuous
-  text editor. Let writers add structure when they need it.
-- **Storyboard** the same scenes at the level of storylines, scenes or
-  individual beats. Reordering a beat updates the script. Sketches and
-  reference images are optional.
-- **Maintain a story bible** with people, places, world rules, mysteries
-  and open questions. Separate established facts from drafts and
-  alternatives. Show which scenes depend on each entry.
-- **Trace a route** through conversations and physical actions, including
-  events the player can miss. Distinguish what happened from what each
-  character believes and what the player has learned.
-- **Review and revise** by trying an alternative, comparing it with the
-  main draft and keeping selected passages. Keep alternate drafts separate
-  from branches the player can actually take.
+Run this from the checkout with Python 3.10 or later. The server uses the standard library and the interface has no build step.
 
-## Optional AI assistance
+```sh
+python3 plotthicket.py
+```
 
-Offer help from any view. A writer can ask for inspiration, invite a
-question about a character's motives, or request a continuity review.
-Show the passages and bible entries used for context. Keep suggestions
-separate until the writer chooses to use them. Only the writer can make
-a proposal part of the established world.
+Open [Plotthicket](http://127.0.0.1:8797/) if the browser doesn't open automatically. Ctrl+C stops the server. Use `--no-open` to skip launching the browser, `--port` to change the port and `--projects PATH` to choose another project library. Run one server per library.
 
-## Visual direction
+## Write a scene
 
-Explore a literary workspace with warm paper tones, forest green,
-charcoal, serif manuscript text and quiet controls. A branch motif can
-help show where paths divide and rejoin. Give Plotthicket its own visual
-identity, distinct from Fumetti Studio.
+1. Click the project and scene titles to rename them. Start typing in the manuscript. **Projects → Open sample** creates an editable copy of the *Mittpunkten* reunion.
+2. Use **+ Line** to add a direction or dialogue. Click a speaker or a line’s pencil to reassign it. Ctrl+Enter or Cmd+Enter inserts a line with the same speaker.
+3. Select the location below a scene title to change it for that scene. Editing a character or place in **Story bible** renames its linked references. Prose stays as written.
+4. Use **Browse all entries** to search and add characters, locations, rules and threads. Mark entries as Draft, Established, Alternative, Open or Retired. Characters use names and initials.
+5. Under **Drafts**, save a named version before experimenting. **Storyboard** lets you reorder beats by editing their position. Play the scene, compare the result with a saved draft, or restore a version. Restoring also saves the outgoing version. Drafts capture beats, speaker references and lines. They share the scene metadata and world.
+6. **Timeline** compares elapsed time for two characters between two scenes. Add two people to start. The timeline is authored manually. A branching game runtime and automated route checks remain future work.
 
-## First prototype
+## Save and recover
 
-Start with one small writing loop. Draft a scene, link a character,
-try another version, reorder a beat and compare the two drafts.
-Close and reopen the project with both versions intact. Use a local
-project folder and keep the manuscript readable outside the editor.
+Inline edits autosave after a short pause. Ctrl+S or Cmd+S flushes changes. Use Save in dialogs. Wait for **Saved on disk** before shutting down the server. The default library is `projects/` in this checkout, ignored by Git. Each project has a stable folder containing a readable `project.json` and the preceding save in `previous.json`. Treat the latter as a single recovery point. Use **Projects → Backup** for a durable copy, or **Markdown** for the current manuscript. Importing JSON creates a separate project. Each project is limited to 32 MiB.
 
-This repository currently contains the design brief only.
+If another tab has saved changes, the app offers **Save a copy** or **Download** to preserve your work. The server listens on loopback. Keep it on your own computer since it has no sign-in.
+
+The first visit with an empty library copies any existing prototype draft from this browser at the same address into a project. The browser original stays intact. If the library already has projects, choose **Projects → Import prototype draft as a copy**. Browser storage is separate for different profiles, ports, `localhost`, `127.0.0.1` and file URLs.
+
+## Optional AI
+
+Run Ollama locally at `127.0.0.1:11434` with a text model installed. Choose **Ask AI**, pick a model, and write a question or start with a prompt. Review and edit the context before sending. It includes the current scene, linked characters, location and established world entries. The app sends requests only to the local Ollama endpoint. Review the reply, edit it and explicitly add it to notes or append it as a direction. Closing the dialog leaves the manuscript untouched.
+
+## Development
+
+- The application uses `plotthicket.py` and the assets in `web/`. The original [visual studies](prototypes/index.html) remain separate browser-only references.
+- Run `python3 -m unittest discover -s tests -v` for the library and AI adapter.
+- With Python Playwright and Chrome or Playwright Chromium installed, run `python3 tests/browser.py`. The browser test uses disposable projects, restarts the server and stubs the model.
